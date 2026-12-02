@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>امتحان و مسابقه</title>
+<style>
+*{box-sizing:border-box}
+body{
+font-family:Tahoma;
+background:linear-gradient(135deg,#141e30,#243b55);
+color:white;
+text-align:center;
+padding:15px;
+}
+.card{
+background:#ffffff18;
+padding:25px;
+border-radius:20px;
+max-width:480px;
+margin:30px auto;
+}
+button{
+background:#00d4ff;
+color:#102030;
+border:0;
+border-radius:10px;
+padding:13px 20px;
+margin:8px;
+cursor:pointer;
+font-size:16px;
+}
+button:disabled{opacity:.6}
+.option{
+display:block;
+width:95%;
+margin:12px auto;
+}
+.progress{
+height:12px;
+background:#ffffff30;
+border-radius:20px;
+overflow:hidden;
+margin:15px;
+}
+.bar{
+height:100%;
+background:#00d4ff;
+width:0%;
+}
+</style>
+</head>
+<body>
+
+<h1>📝 امتحان و مسابقه</h1>
+<p>به مسابقه خوش آمدی! آماده‌ای؟</p>
+
+<div class="card">
+<h2>🎓 امتحان ۲۰ سؤالی</h2>
+<p id="progress"></p>
+<div class="progress">
+<div id="examBar" class="bar"></div>
+</div>
+<h3 id="question"></h3>
+<div id="options"></div>
+<p id="examResult"></p>
+<button id="next" hidden onclick="nextQuestion()">سؤال بعدی</button>
+<button onclick="restartExam()">شروع دوباره امتحان</button>
+</div>
+
+<script>
+const questions=[
+["پایتخت ایران کدام است؟",["تهران","شیراز","تبریز","اصفهان"],0],
+["۵ × ۶ چند می‌شود؟",["۲۰","۲۵","۳۰","۳۵"],2],
+["سیاره سرخ کدام است؟",["زمین","مریخ","زهره","مشتری"],1],
+["کدام حیوان پرواز می‌کند؟",["گربه","ماهی","عقاب","اسب"],2],
+["۱۲ + ۸ چند می‌شود؟",["۱۸","۲۰","۲۲","۲۴"],1],
+["بزرگ‌ترین اقیانوس کدام است؟",["آرام","اطلس","هند","منجمد شمالی"],0],
+["حاصل ۹ × ۹ چند است؟",["۷۲","۸۱","۹۰","۹۹"],1],
+["کدام فصل بعد از تابستان است؟",["بهار","زمستان","پاییز","تابستان"],2],
+["آب در چند درجه یخ می‌زند؟",["۰","۱۰","۵۰","۱۰۰"],0],
+["نویسنده شاهنامه کیست؟",["حافظ","فردوسی","سعدی","مولوی"],1],
+["۱۰۰ تقسیم بر ۱۰ چند است؟",["۵","۱۰","۲۰","۱۰۰"],1],
+["کدام جانور پستاندار است؟",["کوسه","دلفین","قورباغه","مار"],1],
+["زمین به دور چه چیزی می‌چرخد؟",["ماه","مریخ","خورشید","زهره"],2],
+["یک هفته چند روز دارد؟",["۵","۶","۷","۸"],2],
+["۱۵ + ۲۵ چند می‌شود؟",["۳۰","۳۵","۴۰","۴۵"],2],
+["کدام گاز برای تنفس ضروری است؟",["اکسیژن","هیدروژن","نیتروژن","هلیوم"],0],
+["کدام عدد زوج است؟",["۳","۷","۹","۱۲"],3],
+["پایتخت فرانسه کدام است؟",["رم","پاریس","برلین","مادرید"],1],
+["مثلث چند ضلع دارد؟",["۲","۳","۴","۵"],1],
+["بزرگ‌ترین سیاره منظومه شمسی کدام است؟",["زمین","مریخ","مشتری","عطارد"],2]
+];
+
+let current=0;
+let score=0;
+let answered=false;
+
+function showQuestion(){
+answered=false;
+document.getElementById("examResult").textContent="";
+document.getElementById("next").hidden=true;
+
+let q=questions[current];
+document.getElementById("progress").textContent=
+"سؤال "+(current+1)+" از "+questions.length;
+
+document.getElementById("examBar").style.width=
+(current/questions.length*100)+"%";
+
+document.getElementById("question").textContent=q[0];
+
+let box=document.getElementById("options");
+box.innerHTML="";
+
+q[1].forEach((option,index)=>{
+let btn=document.createElement("button");
+btn.textContent=option;
+btn.className="option";
+btn.onclick=()=>selectAnswer(index);
+box.appendChild(btn);
+});
+}
+
+function selectAnswer(index){
+if(answered)return;
+answered=true;
+
+let q=questions[current];
+let buttons=document.querySelectorAll(".option");
+
+if(index===q[2]){
+score++;
+document.getElementById("examResult").textContent="✅ آفرین! پاسخ درست است.";
+}else{
+document.getElementById("examResult").textContent=
+"❌ جواب درست: "+q[1][q[2]];
+}
+
+buttons.forEach((b,i)=>{
+b.disabled=true;
+if(i===q[2])b.style.background="#36d399";
+});
+
+document.getElementById("next").hidden=false;
+}
+
+function nextQuestion(){
+current++;
+
+if(current<questions.length){
+showQuestion();
+}else{
+document.getElementById("question").textContent="🏆 امتحان تمام شد!";
+document.getElementById("options").innerHTML="";
+document.getElementById("progress").textContent="نتیجه نهایی";
+document.getElementById("examBar").style.width="100%";
+document.getElementById("examResult").textContent=
+"امتیاز تو: "+score+" از ۲۰ | درصد موفقیت: "+
+Math.round(score/20*100)+"٪";
+document.getElementById("next").hidden=true;
+}
+}
+
+function restartExam(){
+current=0;
+score=0;
+showQuestion();
+}
+
+showQuestion();
+</script>
+</body>
+</html>
